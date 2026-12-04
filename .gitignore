@@ -1,0 +1,5 @@
+/codexion
+*.o
+.vscode/
+.DS_Store
+*.dSYM/
