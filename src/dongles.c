@@ -9,7 +9,7 @@ static int dongle_available(t_dongle *dongle, long long now)
     return(1);
 }
 
-int try_resrve_pair(t_coder *coder)
+int try_reserve_pair(t_coder *coder)
 {
     t_dongle    *first;
     t_dongle    *second;
