@@ -5,7 +5,7 @@ int	main(int argc, char **argv)
 {
 	t_sim	sim = {0};
 
-	// STEP 1: Validate argument count
+	// Validate argument count
 	if (argc != 9)
 	{
 		printf("Error: invalid number of arguments\n");
