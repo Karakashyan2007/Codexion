@@ -1,42 +1,45 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: akarakas <akarakas@student.42.fr>       +   #+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/19 17:50:00 by akarakas          #+#    #+#             */
+/*   Updated: 2026/12/19 17:50:00 by akarakas         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../includes/codexion.h"
-#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+static int	error_message(char *message)
+{
+	write(2, message, strlen(message));
+	return (1);
+}
 
 int	main(int argc, char **argv)
 {
-	t_sim	sim = {0};
+	t_sim	sim;
+	int		error;
 
-	// Validate argument count
-	if (argc != 9)
-	{
-		printf("Error: invalid number of arguments\n");
-		return (1);
-	}
-	// STEP 2: Store arguments in sim.config
-	if (parse_config(&sim.config, argv) != 0)
-	{
-		printf("Error: invalid arguments\n");
-		return (1);
-	}
-	// STEP 3: Allocate coders and dongles
+	memset(&sim, 0, sizeof(sim));
+	if (argc != 9 || parse_config(&sim.config, argv) != 0)
+		return (error_message("Error: invalid arguments\n"));
 	if (!init_arrays(&sim))
 	{
 		cleanup_arrays(&sim);
-		return (1);
+		return (error_message("Error: initialization failed\n"));
 	}
-    sim.start_time = get_time_ms();
-	if (start_threads(&sim) != 0)
-	{
-        join_threads(&sim);
-        cleanup_arrays(&sim);
-		return(1);
-    }
-    join_threads(&sim);
-    printf("Final counter: %d\n", sim.shared_counter);
-	// STEP 4: Temporarily verify initialization
-	printf("Initialized %d coders\n",
-		sim.config.coder_count);
-	// STEP 5: Free allocated memory
+	error = start_threads(&sim);
+	if (join_threads(&sim))
+		return (error_message("Error: thread join failed\n"));
+	if (sim.failed)
+		error = 1;
 	cleanup_arrays(&sim);
+	if (error)
+		return (error_message("Error: thread operation failed\n"));
 	return (0);
-	
 }
